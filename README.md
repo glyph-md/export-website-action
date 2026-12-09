@@ -25,6 +25,7 @@ Under the hood it runs the Glyph CLI headless under `xvfb`, so it needs a Linux 
 | `output` | `site` | Directory the generated site is written to |
 | `version` | `v0.28.0` | Glyph release to install, e.g. `v0.24.0`, or `latest` for the newest |
 | `timeout-seconds` | `600` | Fail the export if it has not finished in time |
+| `token` | `${{ github.token }}` | Token for the API call that finds the release; empty calls anonymously, which can hit the rate limit |
 
 ### Versioning
 
