@@ -28,6 +28,13 @@ inputs:
     description: Fail the export if it has not finished after this many seconds.
     required: false
     default: "600"
+  token:
+    description: >-
+      Token for the GitHub API call that finds the Glyph release. Without one
+      the call shares the runner's anonymous rate limit and can fail with 403.
+      Set it to an empty string to call anonymously.
+    required: false
+    default: ${{ github.token }}
 
 outputs:
   path:
@@ -39,6 +46,8 @@ runs:
   steps:
     - name: Install Glyph
       shell: bash
+      env:
+        GITHUB_API_TOKEN: ${{ inputs.token }}
       run: |
         set -euo pipefail
         if [ "${RUNNER_OS}" != "Linux" ]; then
@@ -57,7 +66,13 @@ runs:
         else
           API_URL="https://api.github.com/repos/hamidfzm/glyph/releases/tags/${VERSION}"
         fi
-        DEB_URL="$(curl -fsSL "${API_URL}" | jq -r --arg arch "_${ARCH}.deb" \
+        # Only the API call carries the token: the asset download below
+        # redirects to another host.
+        AUTH=()
+        if [ -n "${GITHUB_API_TOKEN}" ]; then
+          AUTH=(-H "Authorization: Bearer ${GITHUB_API_TOKEN}")
+        fi
+        DEB_URL="$(curl -fsSL "${AUTH[@]}" "${API_URL}" | jq -r --arg arch "_${ARCH}.deb" \
           '.assets[] | select(.name | endswith($arch)) | .browser_download_url')"
         if [ -z "${DEB_URL}" ] || [ "${DEB_URL}" = "null" ]; then
           echo "::error::No ${ARCH} .deb asset found for Glyph ${VERSION:-latest}."

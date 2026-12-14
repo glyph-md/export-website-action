@@ -29,7 +29,7 @@ jobs:
           import yaml
           a = yaml.safe_load(open('action.yml'))
           assert a['runs']['using'] == 'composite', 'not a composite action'
-          assert set(a['inputs']) == {'workspace', 'output', 'version', 'timeout-seconds'}, a['inputs'].keys()
+          assert set(a['inputs']) == {'workspace', 'output', 'version', 'timeout-seconds', 'token'}, a['inputs'].keys()
           # The Marketplace will not list a release whose description is longer.
           assert len(a['description']) < 125, f"description has {len(a['description'])} characters; the Marketplace needs fewer than 125"
           print('action.yml OK')
